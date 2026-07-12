@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Would You Like to Be Coloured? 🐺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#1B1035;
+    --bg-card:#2A1B4A;
+    --bg-card-2:#33215A;
+    --accent-pink:#FF6FA5;
+    --accent-pink-glow:#ff85b3;
+    --accent-amber:#FFB84D;
+    --text-light:#F5F0FF;
+    --text-muted:#B3A3D9;
+    --danger:#7C6BA8;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    background:
+      radial-gradient(ellipse at 50% -10%, #3a2566 0%, transparent 55%),
+      var(--bg-deep);
+    color:var(--text-light);
+    font-family:'Nunito', sans-serif;
+    overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+
+  #stars{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .star{
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+    opacity:.6;
+    animation:twinkle 3s ease-in-out infinite;
+  }
+
+  @keyframes twinkle{
+    0%,100%{opacity:.15;}
+    50%{opacity:.9;}
+  }
+
+  .moon{
+    position:absolute;
+    top:6%;
+    left:50%;
+    transform:translateX(-50%);
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fffdf2, var(--accent-amber) 70%);
+    box-shadow:0 0 40px 12px rgba(255,184,77,.35), 0 0 90px 30px rgba(255,184,77,.15);
+    animation:moonPulse 5s ease-in-out infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  @keyframes moonPulse{
+    0%,100%{ box-shadow:0 0 40px 12px rgba(255,184,77,.35), 0 0 90px 30px rgba(255,184,77,.15); }
+    50%{ box-shadow:0 0 55px 18px rgba(255,184,77,.5), 0 0 110px 40px rgba(255,184,77,.22); }
+  }
+
+  .paw{
+    position:fixed;
+    font-size:16px;
+    pointer-events:none;
+    z-index:5;
+    opacity:.8;
+    transform:translate(-50%,-50%) rotate(var(--r,0deg));
+    animation:pawFade .9s ease-out forwards;
+  }
+
+  @keyframes pawFade{
+    0%{opacity:.8; transform:translate(-50%,-50%) scale(1) rotate(var(--r,0deg));}
+    100%{opacity:0; transform:translate(-50%,-50%) scale(1.6) rotate(var(--r,0deg));}
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:110px 18px 40px;
+  }
+
+  .card{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    background:linear-gradient(160deg, var(--bg-card), var(--bg-card-2));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:28px;
+    padding:36px 28px 32px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+    overflow:hidden;
+  }
+
+  .step{
+    display:none;
+    position:relative;
+    min-height:340px;
+  }
+
+  .step.active{
+    display:block;
+    animation:fadeSlide .5s ease;
+  }
+
+  @keyframes fadeSlide{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent-amber);
+    font-weight:800;
+    margin-bottom:6px;
+    text-align:center;
+  }
+
+  h1,h2{
+    font-family:'Lilita One', 'Arial Black', Impact, sans-serif;
+    font-weight:700;
+    font-style:normal;
+    letter-spacing:.02em;
+    text-align:center;
+    line-height:1.15;
+    margin:0 0 26px;
+    text-shadow:0 2px 20px rgba(255,111,165,.25);
+  }
+
+  h1{ font-size:clamp(32px,10vw,46px); color:var(--text-light); font-style:normal; }
+  h2{ font-size:clamp(20px,5vw,26px); color:var(--text-light); margin-bottom:18px;}
+
+  p.sub{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:15px;
+    margin:-10px 0 24px;
+  }
+
+  .btn{
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:16px;
+    border:none;
+    border-radius:999px;
+    padding:16px 26px;
+    cursor:pointer;
+    display:block;
+    width:100%;
+    margin:0 auto;
+    transition:transform .15s ease, box-shadow .15s ease;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+    position:relative;
+    z-index:2;
+  }
+
+  .btn:active{ transform:scale(.97); }
+  .btn:focus-visible{ outline:3px solid var(--accent-amber); outline-offset:3px; }
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--accent-pink), #ff9dc0);
+    color:#2A1030;
+    box-shadow:0 10px 30px rgba(255,111,165,.4);
+  }
+  .btn-primary:hover{ box-shadow:0 12px 34px rgba(255,111,165,.55); transform:translateY(-1px); }
+
+  .btn-secondary{
+    background:linear-gradient(135deg, var(--accent-amber), #ffd18a);
+    color:#2A1030;
+    box-shadow:0 10px 26px rgba(255,184,77,.35);
+  }
+
+  .btn-row{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    margin-top:8px;
+  }
+
+  /* Evasive floating buttons */
+  .evasive-zone{
+    position:relative;
+    height:170px;
+    margin-top:8px;
+  }
+
+  .evasive{
+    position:absolute;
+    left:50%;
+    top:0;
+    width:auto;
+    white-space:nowrap;
+    background:linear-gradient(135deg, var(--danger), #9c8bd0);
+    color:#fff;
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
+    animation:idleFloat 3.4s ease-in-out infinite;
+    will-change:left, top;
+    transition:left .09s cubic-bezier(.22,.9,.36,1), top .09s cubic-bezier(.22,.9,.36,1);
+  }
+
+  .evasive.dodging{
+    transition:left .07s linear, top .07s linear;
+  }
+
+  @keyframes idleFloat{
+    0%,100%{ transform:translate(-50%,0) rotate(-2deg); }
+    50%{ transform:translate(-50%,-8px) rotate(2deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .evasive{ animation:none; }
+    .star, .moon{ animation:none; }
+    .step.active{ animation:none; }
+  }
+
+  /* Calendar */
+  .cal-head{
+    text-align:center;
+    font-weight:800;
+    color:var(--accent-amber);
+    margin-bottom:14px;
+    font-size:15px;
+    letter-spacing:.04em;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+    text-align:center;
+  }
+  .cal-dow{
+    font-size:11px;
+    color:var(--text-muted);
+    font-weight:700;
+    padding-bottom:4px;
+  }
+  .cal-day{
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    font-size:13px;
+    color:#5a4f7a;
+  }
+  .cal-day.pick{
+    background:rgba(255,255,255,.05);
+    color:var(--text-light);
+    border:1.5px solid rgba(255,111,165,.55);
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .15s ease, background .15s ease;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cal-day.pick:hover{
+    background:var(--accent-pink);
+    color:#2A1030;
+    transform:scale(1.08);
+  }
+  .cal-day.selected{
+    background:var(--accent-pink) !important;
+    color:#2A1030 !important;
+    transform:scale(1.08);
+  }
+
+  /* Time chips */
+  .time-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .time-chip{
+    padding:16px 8px;
+    border-radius:14px;
+    border:2px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.04);
+    color:var(--text-light);
+    font-weight:800;
+    font-size:15px;
+    cursor:pointer;
+    transition:all .15s ease;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .time-chip:hover{ border-color:var(--accent-pink); }
+  .time-chip.selected{
+    background:var(--accent-pink);
+    border-color:var(--accent-pink);
+    color:#2A1030;
+    transform:scale(1.04);
+  }
+
+  .counter{
+    text-align:center;
+    font-size:13px;
+    color:var(--text-muted);
+    font-weight:700;
+    margin-bottom:16px;
+  }
+  .counter.met{ color:var(--accent-amber); }
+
+  .btn[disabled]{
+    opacity:.35;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+
+  .center-emoji{
+    font-size:44px;
+    text-align:center;
+    margin-bottom:8px;
+  }
+
+  .recap{
+    background:rgba(255,255,255,.05);
+    border-radius:16px;
+    padding:16px;
+    text-align:center;
+    margin:18px 0;
+    font-weight:700;
+    color:var(--accent-amber);
+  }
+
+  /* Wolf & sheep cuddling scene */
+  .scene{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:0;
+    pointer-events:none;
+    display:flex;
+    justify-content:center;
+  }
+  .scene svg{
+    width:min(640px, 100vw);
+    height:auto;
+    display:block;
+  }
+  .scene .heart{
+    position:absolute;
+    left:50%;
+    top:8%;
+    transform:translateX(-50%);
+    font-size:20px;
+    animation:heartPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes heartPulse{
+    0%,100%{ opacity:.55; transform:translateX(-50%) translateY(0) scale(1); }
+    50%{ opacity:1; transform:translateX(-50%) translateY(-6px) scale(1.15); }
+  }
+  @media (max-width:520px){
+    .scene svg{ width:100vw; opacity:.7; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .scene .heart{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="moon"></div>
+
+<div class="scene" aria-hidden="true">
+  <span class="heart">💗</span>
+  <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax meet">
+    <!-- hill -->
+    <path d="M0,190 L0,120 Q100,80 200,105 Q300,128 400,95 L400,190 Z" fill="#22163f"/>
+    <path d="M0,190 L0,145 Q120,110 220,128 Q320,144 400,120 L400,190 Z" fill="#2a1c4d"/>
+
+    <!-- wolf tail -->
+    <path d="M268,150 Q292,146 296,124 Q298,110 286,116 Q284,132 268,150 Z" fill="#4a3d78"/>
+
+    <!-- wolf body (behind/right, snuggled up) -->
+    <ellipse cx="252" cy="148" rx="34" ry="30" fill="#4a3d78"/>
+    <!-- wolf arm draped over sheep -->
+    <path d="M226,132 Q188,120 158,132 Q170,144 196,146 Q214,146 232,140 Z" fill="#4a3d78"/>
+    <!-- wolf head -->
+    <circle cx="262" cy="118" r="21" fill="#4a3d78"/>
+    <!-- wolf ears -->
+    <path d="M247,102 L242,84 L258,98 Z" fill="#4a3d78"/>
+    <path d="M275,100 L286,84 L280,102 Z" fill="#4a3d78"/>
+    <!-- wolf snout nuzzling sheep -->
+    <path d="M244,122 Q228,124 220,132 Q230,136 246,132 Z" fill="#4a3d78"/>
+    <!-- wolf closed happy eye -->
+    <path d="M258,114 Q262,110 267,114" stroke="#1B1035" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <!-- wolf cheek blush -->
+    <circle cx="271" cy="122" r="3.2" fill="#FF6FA5" opacity=".55"/>
+
+    <!-- sheep tail/legs hint -->
+    <rect x="140" y="168" width="7" height="14" rx="3" fill="#241a3f"/>
+    <rect x="172" y="170" width="7" height="14" rx="3" fill="#241a3f"/>
+
+    <!-- sheep fluffy body -->
+    <circle cx="160" cy="150" r="30" fill="#e9e1f5"/>
+    <circle cx="136" cy="146" r="20" fill="#e9e1f5"/>
+    <circle cx="182" cy="148" r="21" fill="#e9e1f5"/>
+    <circle cx="150" cy="128" r="19" fill="#e9e1f5"/>
+    <circle cx="176" cy="126" r="17" fill="#e9e1f5"/>
+
+    <!-- sheep face -->
+    <circle cx="128" cy="132" r="16" fill="#f7f2fb"/>
+    <!-- sheep ears -->
+    <ellipse cx="114" cy="122" rx="6" ry="9" fill="#d9c9ee" transform="rotate(-25 114 122)"/>
+    <!-- sheep closed happy eye -->
+    <path d="M122,131 Q126,127 130,131" stroke="#5a4f7a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- sheep cheek blush -->
+    <circle cx="121" cy="139" r="3" fill="#FF6FA5" opacity=".5"/>
+    <!-- sheep nose -->
+    <ellipse cx="112" cy="136" rx="3.4" ry="2.6" fill="#c9b6e6"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <div class="card">
+
+    <!-- STEP 1: INVITE -->
+    <div class="step active" id="step-invite">
+      <div class="eyebrow">a very important question</div>
+      <h1>Would You Like to Be Coloured?</h1>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-yes">Yes Yes Colour Meeee</button>
+      </div>
+      <div class="evasive-zone" id="zone-invite">
+        <button class="btn btn-secondary evasive" id="btn-no">No, go away</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: CALENDAR -->
+    <div class="step" id="step-calendar">
+      <div class="eyebrow">step 1 of 2</div>
+      <h2>Pick a night 🌙</h2>
+      <div class="cal-head" id="cal-month-label">July 2026</div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <p class="sub" style="margin-top:18px;">Only July 14–17 are up for grabs.</p>
+    </div>
+
+    <!-- STEP 3: TIME -->
+    <div class="step" id="step-time">
+      <div class="eyebrow">step 2 of 2</div>
+      <h2>Pick your times ⏰</h2>
+      <p class="sub">Choose at least 2 — keep your options open.</p>
+      <div class="time-grid" id="time-grid"></div>
+      <div class="counter" id="time-counter">0 of 2 minimum chosen</div>
+      <button class="btn btn-primary" id="btn-time-continue" disabled>Continue →</button>
+    </div>
+
+    <!-- STEP 4: MESSAGE -->
+    <div class="step" id="step-message">
+      <div class="center-emoji">🐺✨</div>
+      <h2>Wow, wild animal chose two times, wolf is ready to eat sheep!</h2>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-chicken">Eat chicken 🐔</button>
+      </div>
+      <div class="evasive-zone" id="zone-message">
+        <button class="btn btn-secondary evasive" id="btn-no-chicken">No chicken for wolf 😢</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: FINAL -->
+    <div class="step" id="step-final">
+      <div class="center-emoji">🐺🐔💗</div>
+      <h2>The wolf feasts.</h2>
+      <div class="recap" id="recap-text"></div>
+      <p class="sub" style="margin-bottom:0;">See you then 💌</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Ambient stars ---------- */
+  const starsEl = document.getElementById('stars');
+  const STAR_COUNT = reduceMotion ? 0 : 70;
+  for(let i=0;i<STAR_COUNT;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const size = Math.random()*2.2+0.8;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'vw';
+    s.style.top = Math.random()*100+'vh';
+    s.style.animationDelay = (Math.random()*3)+'s';
+    starsEl.appendChild(s);
+  }
+
+  /* ---------- Paw print cursor trail ---------- */
+  if(!reduceMotion && matchMedia('(pointer:fine)').matches){
+    let lastPaw = 0;
+    document.addEventListener('pointermove', (e)=>{
+      const now = Date.now();
+      if(now - lastPaw < 130) return;
+      lastPaw = now;
+      const paw = document.createElement('div');
+      paw.className='paw';
+      paw.textContent='🐾';
+      paw.style.left = e.clientX+'px';
+      paw.style.top = e.clientY+'px';
+      paw.style.setProperty('--r', (Math.random()*40-20)+'deg');
+      document.body.appendChild(paw);
+      setTimeout(()=>paw.remove(),900);
+    });
+  }
+
+  /* ---------- Step navigation ---------- */
+  const steps = ['step-invite','step-calendar','step-time','step-message','step-final'];
+  function showStep(id){
+    steps.forEach(s=>document.getElementById(s).classList.toggle('active', s===id));
+    // re-place any evasive buttons within the newly active step
+    requestAnimationFrame(()=>{
+      evasiveButtons.forEach(b=>{
+        if(b.el.closest('.step').classList.contains('active')) placeRandom(b.el, b.zone);
+      });
+    });
+  }
+
+  /* ---------- Evasive buttons ---------- */
+  const evasiveButtons = []; // {el, zone, unclickable}
+
+  function placeRandom(el, zone){
+    const zr = zone.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const padX = 8, padY = 4;
+    const maxLeft = Math.max(zr.width - er.width - padX, padX);
+    const maxTop  = Math.max(zr.height - er.height - padY, padY);
+    const left = Math.random()*maxLeft + padX + er.width/2;
+    const top  = Math.random()*maxTop + padY;
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+  }
+
+  function registerEvasive(el, zone, opts){
+    opts = opts || {};
+    evasiveButtons.push({el, zone, unclickable: !!opts.unclickable});
+    placeRandom(el, zone);
+
+    if(opts.unclickable){
+      el.addEventListener('click', (e)=>{
+        e.preventDefault();
+        placeRandom(el, zone);
+      });
+      el.addEventListener('touchstart', (e)=>{
+        e.preventDefault();
+        placeRandom(el, zone);
+      }, {passive:false});
+    }
+  }
+
+  function placeFleeing(el, zone, cursorX, cursorY){
+    const zr = zone.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const padX = 8, padY = 4;
+    const maxLeft = Math.max(zr.width - er.width - padX, padX);
+    const maxTop  = Math.max(zr.height - er.height - padY, padY);
+
+    // sample several candidate spots, jump to whichever is farthest from the cursor
+    let best = null, bestDist = -1;
+    for(let i=0;i<10;i++){
+      const left = Math.random()*maxLeft + padX + er.width/2;
+      const top  = Math.random()*maxTop + padY;
+      const absLeft = zr.left + left;
+      const absTop  = zr.top + top + er.height/2;
+      const d = Math.hypot(cursorX-absLeft, cursorY-absTop);
+      if(d > bestDist){ bestDist = d; best = {left, top}; }
+    }
+    el.classList.add('dodging');
+    el.style.left = best.left + 'px';
+    el.style.top = best.top + 'px';
+    clearTimeout(el._dodgeTimer);
+    el._dodgeTimer = setTimeout(()=> el.classList.remove('dodging'), 120);
+  }
+
+  const THRESHOLD = 140;
+  function nearbyCheck(clientX, clientY){
+    evasiveButtons.forEach(b=>{
+      if(!b.el.closest('.step').classList.contains('active')) return;
+      const r = b.el.getBoundingClientRect();
+      const cx = r.left + r.width/2;
+      const cy = r.top + r.height/2;
+      const dist = Math.hypot(clientX-cx, clientY-cy);
+      if(dist < THRESHOLD){
+        placeFleeing(b.el, b.zone, clientX, clientY);
+      }
+    });
+  }
+  document.addEventListener('pointermove', (e)=> nearbyCheck(e.clientX, e.clientY));
+  document.addEventListener('touchmove', (e)=>{
+    if(e.touches && e.touches[0]) nearbyCheck(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive:true});
+
+  registerEvasive(document.getElementById('btn-no'), document.getElementById('zone-invite'));
+  registerEvasive(document.getElementById('btn-no-chicken'), document.getElementById('zone-message'), {unclickable:true});
+
+  document.getElementById('btn-yes').addEventListener('click', ()=> showStep('step-calendar'));
+
+  /* ---------- Calendar (July 2026, only 14–17 pickable) ---------- */
+  const YEAR = 2026, MONTH = 6; // July
+  const pickable = [14,15,16,17];
+  const grid = document.getElementById('cal-grid');
+  const dowNames = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  dowNames.forEach(d=>{
+    const el = document.createElement('div');
+    el.className='cal-dow';
+    el.textContent=d;
+    grid.appendChild(el);
+  });
+  const firstDow = new Date(YEAR, MONTH, 1).getDay();
+  const daysInMonth = new Date(YEAR, MONTH+1, 0).getDate();
+  for(let i=0;i<firstDow;i++){
+    grid.appendChild(document.createElement('div'));
+  }
+  let selectedDateEl = null;
+  let selectedDateLabel = '';
+  for(let d=1; d<=daysInMonth; d++){
+    const cell = document.createElement('div');
+    cell.textContent = d;
+    cell.className = 'cal-day';
+    if(pickable.includes(d)){
+      cell.classList.add('pick');
+      cell.addEventListener('click', ()=>{
+        if(selectedDateEl) selectedDateEl.classList.remove('selected');
+        cell.classList.add('selected');
+        selectedDateEl = cell;
+        const dateObj = new Date(YEAR, MONTH, d);
+        selectedDateLabel = dateObj.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+        setTimeout(()=> showStep('step-time'), 350);
+      });
+    }
+    grid.appendChild(cell);
+  }
+
+  /* ---------- Time selection ---------- */
+  const TIMES = ['12:00 AM','12:30 AM','1:30 AM','2:00 AM'];
+  const timeGrid = document.getElementById('time-grid');
+  const counterEl = document.getElementById('time-counter');
+  const continueBtn = document.getElementById('btn-time-continue');
+  const selectedTimes = new Set();
+
+  TIMES.forEach(t=>{
+    const chip = document.createElement('button');
+    chip.className='time-chip';
+    chip.textContent=t;
+    chip.type='button';
+    chip.addEventListener('click', ()=>{
+      if(selectedTimes.has(t)){
+        selectedTimes.delete(t);
+        chip.classList.remove('selected');
+      } else {
+        selectedTimes.add(t);
+        chip.classList.add('selected');
+      }
+      updateCounter();
+    });
+    timeGrid.appendChild(chip);
+  });
+
+  function updateCounter(){
+    const n = selectedTimes.size;
+    counterEl.textContent = n + ' of 2 minimum chosen';
+    counterEl.classList.toggle('met', n>=2);
+    continueBtn.disabled = n < 2;
+  }
+  updateCounter();
+
+  continueBtn.addEventListener('click', ()=>{
+    if(selectedTimes.size < 2) return;
+    showStep('step-message');
+  });
+
+  /* ---------- Message step ---------- */
+  document.getElementById('btn-chicken').addEventListener('click', ()=>{
+    const timesList = Array.from(selectedTimes).join(' or ');
+    document.getElementById('recap-text').textContent =
+      selectedDateLabel + ' — ' + timesList;
+    showStep('step-final');
+  });
+
+})();
+</script>
+</body>
+</html>
